@@ -7,6 +7,9 @@ run-name: ShipSite Check ${{ inputs.check_id }}
 # runs on this repository's Actions, never deploys and never writes here.
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       check_id:
@@ -33,7 +36,7 @@ permissions:
 jobs:
   check:
     name: Build check
-    if: ${{ inputs.session == '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.session == '' }}
     runs-on: ${{ vars.SHIPSITE_RUNNER || 'ubuntu-latest' }}
     # Inside the engine's 16-minute gate window, queue time included.
     timeout-minutes: 15
@@ -111,6 +114,35 @@ jobs:
             ~/.shipsite/qa
             ~/.cache/ms-playwright
           key: ${{ steps.qa-cache.outputs.cache-primary-key }}
+
+  # The site's own gate: install from the lockfile in web/ and run its check
+  # script (check:content + astro check + astro build). The build output in
+  # web/dist is kept as an artifact for verification. Nothing here changes
+  # the repository; it only reads it.
+  site-check:
+    name: Site check (web/)
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.session == '') }}
+    runs-on: ${{ vars.SHIPSITE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+      - name: Run the site check
+        working-directory: web
+        run: npm run check
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipsite-check-dist
+          path: web/dist
+          if-no-files-found: error
 
   # ShipSite's engineer works on this site the way a developer would: it needs
   # a checkout it can install packages in, build, and open in a browser. This
