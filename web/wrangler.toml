@@ -1,0 +1,15 @@
+# Cloudflare Pages config for the first deploy of SeeAI.
+# The site is a static Astro export: `npm run build` writes ./dist and
+# Pages serves exactly that output (no SSR, no functions).
+# See README.md → 部署 for the direct-upload flow.
+
+name = "seeai"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "./dist"
+
+[pages]
+# The branch whose builds become the production site.
+production_branch = "main"
+# Every other branch (including shipsite/* preview branches) gets a
+# preview deployment under *.seeai.pages.dev, never the production domain.
+preview_deployment_setting = "all"
