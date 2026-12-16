@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "check:content": "node scripts/check-content.mjs",
-    "check": "npm run check:content && npm run typecheck && npm run build"
+    "check": "npm run check:content && npm run typecheck && npm run build",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=seeai --branch=main"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.3",
