@@ -1,0 +1,69 @@
+---
+import { getStrings } from '../../i18n/index';
+import type { Locale } from '../../i18n/index';
+import { liveConcepts } from '../../data/concepts';
+import Hero from './Hero.astro';
+import LearningArc from './LearningArc.astro';
+import ConceptCards from './ConceptCards.astro';
+import Audience from './Audience.astro';
+import Faq from './Faq.astro';
+import Closing from './Closing.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+interface ConceptCard {
+  title: string;
+  outcomeLabel: string;
+  outcome: string;
+  cta: string;
+  href: string;
+}
+
+const { locale } = Astro.props;
+const home = getStrings(locale).home;
+
+function conceptCopy(slug: string) {
+  if (slug === 'ontology') return home.concepts.ontology;
+  if (slug === 'digital-employee') return home.concepts.digitalEmployee;
+  if (slug === 'agent') return home.concepts.agent;
+  return undefined;
+}
+
+const cards: ConceptCard[] = liveConcepts.flatMap((concept) => {
+  const copy = conceptCopy(concept.slug);
+  if (!copy) return [];
+  return [
+    {
+      title: copy.title,
+      outcomeLabel: home.concepts.outcomeLabel,
+      outcome: copy.outcome,
+      cta: copy.cta,
+      href: copy.href,
+    },
+  ];
+});
+---
+
+<Hero c={home.hero} />
+<LearningArc
+  eyebrow={home.steps.eyebrow}
+  title={home.steps.title}
+  steps={[home.steps.seeProblem, home.steps.seeDifference, home.steps.tryOnce]}
+/>
+<ConceptCards title={home.concepts.title} cards={cards} />
+<Audience
+  title={home.audience.title}
+  people={[
+    home.audience.practitioner,
+    home.audience.productManager,
+    home.audience.manager,
+    home.audience.beginner,
+  ]}
+/>
+<Faq
+  title={home.faq.title}
+  items={[home.faq.what, home.faq.difference, home.faq.fee, home.faq.duration]}
+/>
+<Closing c={home.closing} />

@@ -1,0 +1,27 @@
+---
+export interface AudiencePerson {
+  who: string;
+  benefit: string;
+}
+
+interface Props {
+  title: string;
+  people: AudiencePerson[];
+}
+
+const { title, people } = Astro.props;
+---
+
+<section class="home-section" aria-labelledby="home-audience-title">
+  <h2 id="home-audience-title">{title}</h2>
+  <ul class="home-cards home-cards-2">
+    {
+      people.map((person) => (
+        <li class="home-card">
+          <h3>{person.who}</h3>
+          <p>{person.benefit}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
