@@ -15,7 +15,6 @@ function alternatePath(p: string): string {
   if (p === '/' || p === '/zh' || p === '/en') return p === '/' ? '/' : `/${localePair[locale]}/`;
   return p.replace(/^\/(zh|en)(?=\/|$)/, `/${localePair[locale]}`);
 }
-const alt = alternatePath(path);
 const homePath = `/${locale}/`;
 /** 已上线概念（唯一数据源：data/concepts.ts）→ i18n 标签 */
 const labelKey: Record<string, 'ontology' | 'digitalEmployee' | 'agent'> = {
@@ -27,11 +26,18 @@ const concepts = liveConcepts.map((c) => ({
   slug: c.slug,
   label: t.header.nav[labelKey[c.slug]] as string,
 }));
-const activeConcept = concepts.find((c) => path.includes(`/${c.slug}`));
+const activeConcept = concepts.find((c) => {
+  const prefix = `/${locale}/${c.slug}`;
+  return path === prefix || path.startsWith(`${prefix}/`);
+});
+/** 概念页切语言必须留在同一概念，不能落到首页或其他概念 */
+const alt = activeConcept
+  ? `/${localePair[locale]}/${activeConcept.slug}/`
+  : alternatePath(path);
 ---
 
 <header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-sm border-b border-surface-variant">
-  <div class="max-w-content mx-auto px-5 md:px-8 h-16 flex items-center gap-6">
+  <div class="max-w-content mx-auto px-5 md:px-8 h-16 flex items-center gap-2 sm:gap-6">
     <a href={homePath} class="flex items-center gap-3 shrink-0" aria-label="SeeAI">
       <span class="font-title text-title font-semibold text-on tracking-tight">
         See<span class="text-primary">AI</span>
@@ -42,7 +48,21 @@ const activeConcept = concepts.find((c) => path.includes(`/${c.slug}`));
       </span>
     </a>
 
-    <nav class="ml-auto flex items-center gap-6" aria-label={t.header.nav.concepts}>
+    {
+      activeConcept && (
+        <a
+          href={homePath}
+          aria-label={t.conceptPage.backHome}
+          class="inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap text-label font-semibold text-primary hover:underline"
+        >
+          <span class="material-symbols-outlined text-[1.1rem]" aria-hidden="true">arrow_back</span>
+          <span class="sm:hidden">{t.conceptPage.home}</span>
+          <span class="hidden sm:inline">{t.conceptPage.backHome}</span>
+        </a>
+      )
+    }
+
+    <nav class="ml-auto flex items-center gap-2 sm:gap-6" aria-label={t.header.nav.concepts}>
       <div class="relative group/concepts">
         <button
           type="button"
