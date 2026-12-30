@@ -1,4 +1,6 @@
 ---
+import { getStrings, type Locale } from '../../i18n/index';
+
 interface MetaItem {
   icon: string;
   text: string;
@@ -10,6 +12,7 @@ interface NavChip {
 }
 
 interface Props {
+  locale: Locale;
   conceptLabel: string;
   title: string;
   teaser: string;
@@ -18,17 +21,32 @@ interface Props {
   nav?: NavChip[];
 }
 
-const { conceptLabel, title, teaser, teaserEmphasis, meta, nav } = Astro.props;
+const { locale, conceptLabel, title, teaser, teaserEmphasis, meta, nav } = Astro.props;
+const t = getStrings(locale);
+const homePath = `/${locale}/`;
 ---
 
 <section class="max-w-content mx-auto px-5 md:px-8 pt-12 pb-10">
   <div class="anim-fade-up">
+    <nav class="flex flex-wrap items-center gap-x-2 gap-y-2 text-label" aria-label={t.conceptPage.home}>
+      <a
+        href={homePath}
+        class="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-primary-container bg-surface text-primary font-semibold hover:bg-primary-container transition-colors"
+      >
+        <span class="material-symbols-outlined text-[1.1rem]" aria-hidden="true">arrow_back</span>
+        {t.conceptPage.backHome}
+      </a>
+      <span class="text-outline-variant" aria-hidden="true">/</span>
+      <span class="font-semibold text-on" aria-current="page">{conceptLabel}</span>
+    </nav>
+    <p class="mt-3 mb-6 max-w-2xl text-label text-secondary">{t.conceptPage.topNote}</p>
+
     <div class="flex flex-wrap items-center gap-3">
       <span class="px-3 py-1 rounded-full bg-primary text-on-primary text-label font-semibold">
         {conceptLabel}
       </span>
       <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
-      <span class="text-secondary font-medium text-body">Deep Interactive Module</span>
+      <span class="text-secondary font-medium text-body">{t.conceptPage.demoLabel}</span>
     </div>
 
     <h1 class="font-display text-display text-on mt-6 mb-5 max-w-3xl tracking-tight">
