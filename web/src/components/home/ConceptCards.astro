@@ -1,0 +1,34 @@
+---
+export interface ConceptCardCopy {
+  title: string;
+  outcomeLabel: string;
+  outcome: string;
+  cta: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  cards: ConceptCardCopy[];
+}
+
+const { title, cards } = Astro.props;
+---
+
+<section class="home-section" id="concepts" aria-labelledby="home-concepts-title">
+  <h2 id="home-concepts-title">{title}</h2>
+  <ul class="home-cards home-cards-3">
+    {
+      cards.map((card) => (
+        <li class="home-card home-card-concept">
+          <h3>{card.title}</h3>
+          <p class="home-kicker">{card.outcomeLabel}</p>
+          <p class="home-card-body">{card.outcome}</p>
+          <a href={card.href} data-track-cta="concept_card" class="home-btn home-btn-primary home-btn-card">
+            {card.cta}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
